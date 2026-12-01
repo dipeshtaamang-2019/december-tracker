@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>December 2026 Tracker</title><style>
+:root{--bg:#131314;--card:#1e1f20;--card-hover:#282a2c;--border:#333537;--text:#e3e3e3;--muted:#9aa0a6;--accent:#8ab4f8;--accent-bg:rgba(138,180,248,0.12);--fri:#f29900;--fri-bg:rgba(242,153,0,0.16);--green:#81c995;}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+body{background:var(--bg);color:var(--text);margin:0;padding:20px;display:flex;justify-content:center;}
+.wrap{max-width:820px;width:100%;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;margin-bottom:18px;}
+.stat-label{font-size:13px;color:var(--muted);margin-bottom:4px;}.stat-val{font-size:22px;font-weight:700;color:#fff;}
+.cal-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:18px;}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px;}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.day{background:#18191a;border:1px solid var(--border);border-radius:10px;padding:8px;min-height:68px;cursor:pointer;transition:0.15s;display:flex;flex-direction:column;justify-content:space-between;}
+.day:hover{background:var(--card-hover);}.day.active{border:1.5px solid var(--accent);background:var(--accent-bg);}.day.done-day{border-color:var(--green);}
+.day-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;}
+.badge{background:var(--fri-bg);color:var(--fri);font-size:10px;font-weight:700;padding:2px 5px;border-radius:5px;}
+.day-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+.panel-small-title{font-size:12px;color:var(--muted);margin-bottom:4px;}.panel-title{font-size:17px;font-weight:700;color:#fff;margin-bottom:6px;}.panel-desc{font-size:13px;color:var(--muted);line-height:1.45;}
+.srs-pill{display:inline-block;background:var(--accent-bg);color:var(--accent);padding:4px 10px;border-radius:8px;font-size:12px;margin:4px 6px 0 0;}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.bar-bg{height:6px;background:#2c2e30;border-radius:99px;overflow:hidden;}.bar-fill{height:100%;background:var(--accent);width:0%;transition:0.25s;}
+.task{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:0.15s;}
+.task:hover{background:var(--card-hover);}.task.checked{opacity:0.6;border-color:var(--green);}
+.task-left{display:flex;align-items:center;gap:12px;}
+.circle{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.task.checked .circle{background:var(--green);border-color:var(--green);color:#111;font-weight:900;font-size:12px;}.task.checked .t-name{text-decoration:line-through;}
+.t-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}.fri-task{border-color:rgba(242,153,0,0.45);}
+@media(max-width:600px){.grid{gap:4px;}.day{padding:5px;min-height:56px;}.day-sub{font-size:9.5px;}}
+</style></head><body><div class="wrap">
+<div class="stats"><div><div class="stat-label">Overall Study</div><div class="stat-val" id="overallPct">0%</div></div><div><div class="stat-label">Completed Tasks</div><div class="stat-val" id="overallCount">0/252</div></div><div><div class="stat-label">Active Focus Day</div><div class="stat-val" id="activeLabel">Dec 1</div></div></div>
+<div class="cal-box"><div class="weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div class="grid" id="calGrid"></div></div>
+<div class="panel"><div class="panel-small-title" id="rotDate">December 1, 2026 Core Rotation Focus</div><div class="panel-title" id="rotTitle"></div><div class="panel-desc">Your intensive 8-hour routine is customized today to deep dive into this core Tribhuvan University MSc entrance area.</div></div>
+<div class="panel"><div class="panel-title" style="font-size:15px;color:var(--accent);">1-3-7 Spaced Repetition Targets</div><div id="srsBox" class="panel-desc"></div></div>
+<div class="panel"><div class="panel-small-title">Day Progress Summary</div><div class="prog-row"><strong id="dayFrac" style="font-size:18px;">0 / 8</strong><span id="dayPct" style="color:var(--muted);font-size:13px;">0% done</span></div><div class="bar-bg"><div class="bar-fill" id="dayBar"></div></div></div>
+<div id="taskList"></div></div><script>
+const rotation = Array.of(
+  { short: "Nuclear & Parti...", full: "Nuclear & Particle Physics (Radioactivity, Detectors, Conservation Laws)" },
+  { short: "Electronics & ...", full: "Electronics & Optics (Op-Amps, Digital Logic, Interference & Diffraction)" },
+  { short: "Classical Mech...", full: "Classical Mechanics (Lagrangian, Hamiltonian, Central Force)" },
+  { short: "Quantum Mec...", full: "Quantum Mechanics (Operators, Commutators, Perturbation, Hydrogen Atom)" },
+  { short: "Electrodynami...", full: "Electrodynamics (Maxwell Equations, Waveguides, Boundary Value Problems)" },
+  { short: "Statistical & Th...", full: "Statistical & Thermal Physics (Ensembles, Fermi-Dirac & Bose-Einstein)" },
+  { short: "Solid State Phy...", full: "Solid State & Mathematical Physics (Crystal Lattices, Band Theory, Complex Analysis)" }
+);
+const friTopics = {
+  4: "Friday Research Pool: Bi2212 2D Tight-Binding Dispersion & Fermi Surface (Python)",
+  11: "Friday Research Pool: d-Wave Gap & Spectral Function A(k, w) Simulation",
+  18: "Friday Research Pool: 2D FFT Autocorrelation JDOS(q, w) Maps",
+  25: "Friday Research Pool: Reproduce arXiv:2509.12568 Fig. 4 & Push to GitHub"
+};
+const baseTasks = Array.of(
+  { name: "Wake, stretch, ulcer meds & exercise", time: "05:00 - 06:00" },
+  { name: "Revision of previous material", time: "06:00 - 09:00" },
+  { name: "CDP entrance preparation (with AI help)", time: "09:30 - 12:30" },
+  { name: "CDP entrance preparation intensive", time: "13:00 - 16:00" },
+  { name: "Evening fresh air walk & rest", time: "16:00 - 16:30" },
+  { name: "CDP entrance preparation final session", time: "16:30 - 18:30" },
+  { name: "1-3-7 Spaced repetition recall trajectory", time: "19:00 - 20:00" },
+  { name: "MIT terminal / Coursera courses & sleep prep", time: "20:00 - 21:00" }
+);
+const getDow = (d) => (d + 1) % 7;
+let selectedDay = 1;
+let state = JSON.parse(localStorage.getItem("dipesh_dec_2026") || "{}");
+function getTasksForDay(d) {
+  const list = baseTasks.slice();
+  if (getDow(d) === 5) list.push({ name: friTopics[d], time: "20:00 - 22:00", fri: true });
+  return list;
+}
+function save() { localStorage.setItem("dipesh_dec_2026", JSON.stringify(state)); }
+function render() {
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  for (let i = 0; i < 2; i++) grid.innerHTML += "<div></div>";
+  let totalTasks = 0, totalDone = 0;
+  for (let d = 1; d <= 31; d++) {
+    const tasks = getTasksForDay(d);
+    const done = tasks.filter((_, idx) => state[d + "-" + idx]).length;
+    totalTasks += tasks.length; totalDone += done;
+    const dow = getDow(d);
+    const cell = document.createElement("div");
+    cell.className = "day" + (d === selectedDay ? " active" : "") + (done === tasks.length ? " done-day" : "");
+    cell.innerHTML = "<div class=day-top><span>" + d + "</span>" + (dow === 5 ? "<span class=badge>+2h</span>" : "") + "</div><div class=day-sub>" + rotation[dow].short + "</div>";
+    cell.onclick = () => { selectedDay = d; render(); };
+    grid.appendChild(cell);
+  }
+  document.getElementById("overallPct").textContent = Math.round((totalDone / totalTasks) * 100) + "%";
+  document.getElementById("overallCount").textContent = totalDone + "/" + totalTasks;
+  document.getElementById("activeLabel").textContent = "Dec " + selectedDay;
+  const dow = getDow(selectedDay);
+  document.getElementById("rotDate").textContent = "December " + selectedDay + ", 2026 Core Rotation Focus";
+  document.getElementById("rotTitle").textContent = rotation[dow].full;
+  const srsBox = document.getElementById("srsBox");
+  const targets = Array.of(1, 3, 7).map(o => selectedDay - o).filter(x => x >= 1);
+  srsBox.innerHTML = targets.length === 0
+    ? "No previous dates fall within December 2026 yet. Focus exclusively on today new material!"
+    : targets.map(t => "<span class=srs-pill>Dec " + t + ": " + rotation[getDow(t)].short + "</span>").join("");
+  const dayTasks = getTasksForDay(selectedDay);
+  const dayDone = dayTasks.filter((_, idx) => state[selectedDay + "-" + idx]).length;
+  document.getElementById("dayFrac").textContent = dayDone + " / " + dayTasks.length;
+  const pct = Math.round((dayDone / dayTasks.length) * 100);
+  document.getElementById("dayPct").textContent = pct + "% done";
+  document.getElementById("dayBar").style.width = pct + "%";
+  const listEl = document.getElementById("taskList");
+  listEl.innerHTML = "";
+  dayTasks.forEach((t, idx) => {
+    const isChecked = !!state[selectedDay + "-" + idx];
+    const row = document.createElement("div");
+    row.className = "task" + (isChecked ? " checked" : "") + (t.fri ? " fri-task" : "");
+    row.innerHTML = "<div class=task-left><div class=circle>" + (isChecked ? "✓" : "") + "</div><div class=t-name>" + t.name + "</div></div><div class=t-time>" + t.time + "</div>";
+    row.onclick = () => { state[selectedDay + "-" + idx] = !isChecked; save(); render(); };
+    listEl.appendChild(row);
+  });
+}
+render();
+</script></body></html>
